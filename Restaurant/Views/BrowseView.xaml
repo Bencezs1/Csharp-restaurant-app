@@ -5,10 +5,9 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:local="clr-namespace:Restaurant.Views"
              mc:Ignorable="d"
-             MinWidth="500"
-             MinHeight="300">
+             >
 
-    <Grid Margin="10">
+    <Grid>
 
         <DataGrid ItemsSource="{Binding Meals}"
                   AutoGenerateColumns="False"

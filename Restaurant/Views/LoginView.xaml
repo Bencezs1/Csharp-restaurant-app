@@ -4,9 +4,7 @@
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006" 
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008" 
              xmlns:local="clr-namespace:Restaurant.Views" xmlns:components="clr-namespace:Restaurant.Components"
-             mc:Ignorable="d" 
-             Width="335" Height="336"
-             >
+             mc:Ignorable="d">
     <GroupBox Header="Login" Width="280" Height="300" HorizontalAlignment="Center" VerticalAlignment="Center">
         <Grid>
             <Grid.RowDefinitions>

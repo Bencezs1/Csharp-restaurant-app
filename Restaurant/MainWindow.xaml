@@ -6,7 +6,8 @@
         xmlns:local="clr-namespace:Restaurant"
         mc:Ignorable="d"
         Title="Restaurant"
-        SizeToContent="WidthAndHeight"
+        Width="900" Height="600"
+        MinWidth="600" MinHeight="450"
         WindowStartupLocation="CenterScreen">
     <Grid>
         <ContentControl Content="{Binding Navigation.CurrentView}"></ContentControl>
