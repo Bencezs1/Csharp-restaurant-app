@@ -51,7 +51,7 @@
 
                 <!-- Price -->
                 <DataGridTextColumn Header="Price"
-                                    Binding="{Binding Price}"
+                                    Binding="{Binding Price, StringFormat=N2}"
                                     Width="*"
                                     MinWidth="80"/>
 

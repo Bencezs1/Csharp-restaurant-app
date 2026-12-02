@@ -12,7 +12,7 @@ using Restaurant.Data;
 namespace Restaurant.Migrations
 {
     [DbContext(typeof(ApplicationDbContext))]
-    [Migration("20260831181252_initial")]
+    [Migration("20261202180548_initial")]
     partial class initial
     {
         /// <inheritdoc />
@@ -112,6 +112,9 @@ namespace Restaurant.Migrations
 
                     MySqlPropertyBuilderExtensions.UseMySqlIdentityColumn(b.Property<int>("Id"));
 
+                    b.Property<int>("CartId")
+                        .HasColumnType("int");
+
                     b.Property<DateTime>("CreatedAt")
                         .HasColumnType("datetime(6)");
 
@@ -156,11 +159,12 @@ namespace Restaurant.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 8, 31, 18, 12, 51, 64, DateTimeKind.Utc).AddTicks(9569),
+                            CartId = 1,
+                            CreatedAt = new DateTime(2026, 12, 2, 18, 5, 45, 696, DateTimeKind.Utc).AddTicks(1892),
                             Email = "a@a.com",
                             FirstName = "Test",
                             LastName = "Test",
-                            Password = "$2a$12$iRfGkjcYh6qeGnjQwBxKxe2tYrnZJBzW1gWrrd.SxZ7vXTVYU47xe",
+                            Password = "$2a$12$fvbcGUP2tooQVBiO7ejiauRNeZU2Lns9d2tpG.5TwnCsYdvgUVXRi",
                             Username = "admin"
                         });
                 });

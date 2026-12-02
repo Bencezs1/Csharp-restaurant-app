@@ -6,55 +6,63 @@ namespace Restaurant.Services
 {
     public class CartItemService : ICartItemService
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-        public CartItemService(ApplicationDbContext context)
+        private readonly IUserSession _userSession;
+
+        public CartItemService(IDbContextFactory<ApplicationDbContext> contextFactory, IUserSession userSession)
         {
-            _context = context;
+            _contextFactory = contextFactory;
+            _userSession = userSession;
         }
 
-        public async Task<bool> AddItemToCart(
-            CartItem item,
-            int cartId)
+        public async Task<bool> AddItemToCart(CartItem item)
         {
-            var cart = await _context.Carts
-                .FirstOrDefaultAsync(x => x.Id == cartId);
+            var userId = _userSession.CurrentUser!.Id;
 
-            if (cart == null)
-                return false;
-
-            var existing = cart.Items.FirstOrDefault(x => x.MealId == item.MealId);
-
-            if (existing != null)
+            using (var context = _contextFactory.CreateDbContext())
             {
-                existing.Quantity += item.Quantity;
-            }
-            else
-            {
-                item.CartId = cart.Id;
-                _context.CartItems.Add(item);
-            }
+                var ownsCart = await context.Carts.AnyAsync(c => c.Id == item.CartId && c.UserId == userId);
+                if (!ownsCart)
+                {
+                    return false;
+                }
 
-            await _context.SaveChangesAsync();
+                var existing = await context.CartItems
+                    .FirstOrDefaultAsync(x => x.CartId == item.CartId && x.MealId == item.MealId);
 
-            return true;
+                if (existing != null)
+                {
+                    existing.Quantity += item.Quantity;
+                }
+                else
+                {
+                    context.CartItems.Add(item);
+                }
+
+                await context.SaveChangesAsync();
+                return true;
+            }
         }
 
-        public async Task<bool> DeleteItemFromCart(
-            CartItem item,
-            int cartId)
+        public async Task<bool> DeleteItemFromCart(CartItem item)
         {
-            var cart = await _context.Carts
-                .FirstOrDefaultAsync(x => x.Id == cartId);
+            var userId = _userSession.CurrentUser!.Id;
 
-            if (cart == null)
-                return false;
+            using (var context = _contextFactory.CreateDbContext())
+            {
+                var existing = await context.CartItems
+                    .FirstOrDefaultAsync(x => x.Id == item.Id && x.Cart.UserId == userId);
 
-            cart.Items.Remove(item);
+                if (existing == null)
+                {
+                    return false;
+                }
 
-            await _context.SaveChangesAsync();  
-
-            return true;
+                context.CartItems.Remove(existing);
+                await context.SaveChangesAsync();
+                return true;
+            }
         }
     }
 }

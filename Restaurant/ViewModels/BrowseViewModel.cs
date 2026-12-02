@@ -15,12 +15,13 @@ namespace Restaurant.ViewModels
 {
     public partial class BrowseViewModel : ViewModelBase
     {
-        public IUserSession Session { get; set; }
-        public ICartItemService CartItemService { get; set; }
-        public IMealService MealService { get; set; }
-        public ICartService CartService { get; set; }
+        private readonly IUserSession _session;
+        private readonly ICartItemService _cartItemService;
+        private readonly IMealService _mealService;
+        private readonly ICartService _cartService;
 
-        public ObservableCollection<Meal> Meals { get; set; }
+        [ObservableProperty]
+        private ObservableCollection<Meal> _meals = new ObservableCollection<Meal>();
 
         [ObservableProperty]
         private User _currentUser;
@@ -30,26 +31,40 @@ namespace Restaurant.ViewModels
 
         public BrowseViewModel(IUserSession session, ICartItemService cartItemService, IMealService mealService, ICartService cartService)
         {
-            Session = session;
-            CartItemService = cartItemService;
-            CurrentUser = Session.CurrentUser;
-            MealService = mealService;
-            CartService = cartService;
-            Meals = new ObservableCollection<Meal>(MealService.GetAll());
+            _session = session;
+            _cartItemService = cartItemService;
+            _mealService = mealService;
+            _cartService = cartService;
+            CurrentUser = _session.CurrentUser;
+            _ = LoadMealsAsync();
 
         }
+
+        private async Task LoadMealsAsync()
+        {
+            try
+            {
+                var meals = await _mealService.GetAllAsync();
+                Meals = new ObservableCollection<Meal>(meals);
+            }
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not load the menu:\n{ex.Message}", "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
+        }   
 
         [RelayCommand]
         private async Task AddToCart(Meal meal)
         {
             var item = new CartItem
             {
-                Meal = meal,
+                CartId = CurrentUser.Cart.Id,
                 MealId = meal.Id,
                 Quantity = quantity
             };
 
-            var success = await CartItemService.AddItemToCart(item, CurrentUser.Cart.Id);
+            var success = await _cartItemService.AddItemToCart(item);
 
             if (success)
             {

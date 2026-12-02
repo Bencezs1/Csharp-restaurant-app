@@ -11,21 +11,23 @@ namespace Restaurant.Services
 {
     public class CartService : ICartService
     {
-        private readonly ApplicationDbContext _context;
+        private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
 
-        public CartService(ApplicationDbContext context)
+        public CartService(IDbContextFactory<ApplicationDbContext> contextFactory)
         {
-            _context = context;
+            _contextFactory = contextFactory;
         }
 
-        public async Task<Cart?> GetCartByUserId(int userId)
+        public async Task<Cart?> GetCart(int id)
         {
-            var cart = await _context.Carts.Include(x=>x.Items).Include(x=>x.User).FirstOrDefaultAsync(x => x.UserId == userId);
-            if (cart == null)
+            using (var context = _contextFactory.CreateDbContext())
             {
-                return null;
+                return await context.Carts
+                    .Include(x => x.User)
+                    .Include(x => x.Items)
+                    .ThenInclude(x => x.Meal)
+                    .FirstOrDefaultAsync(x => x.Id == id);
             }
-            return cart;
         }
     }
 }

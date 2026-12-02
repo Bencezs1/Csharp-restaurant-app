@@ -8,13 +8,13 @@ namespace Restaurant.Utils
 {
     public static class PasswordHasher
     {
-        public static string HashPassword(string password)
+        public static Task<string> HashPassword(string password)
         {
-            return BCrypt.Net.BCrypt.HashPassword(password, workFactor: 12);
+            return Task.Run(() => BCrypt.Net.BCrypt.HashPassword(password, workFactor: 12));
         }
-        public static bool VerifyPassword(string password, string hashedPassword)
+        public static Task<bool> VerifyPassword(string password, string hashedPassword)
         {
-            return BCrypt.Net.BCrypt.Verify(password, hashedPassword);
+            return Task.Run(() => BCrypt.Net.BCrypt.Verify(password, hashedPassword));
 
         }
     }

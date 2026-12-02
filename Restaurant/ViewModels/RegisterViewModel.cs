@@ -14,43 +14,45 @@ namespace Restaurant.ViewModels
     public partial class RegisterViewModel : ViewModelBase
     {
         [ObservableProperty]
+        [MaxLength(250, ErrorMessage = "First name is too long")]
         private string _firstName = string.Empty;
         [ObservableProperty]
+        [MaxLength(250, ErrorMessage = "Last name is too long")]
         private string _lastName = string.Empty;
         [ObservableProperty]
         [Required(ErrorMessage = "Username is required")]
-        [NotifyCanExecuteChangedFor(nameof(NavigatetToLoginCommand))]
+        [MaxLength(150, ErrorMessage = "Username is too long")]
+        [NotifyCanExecuteChangedFor(nameof(RegisterCommand))]
         private string _username = string.Empty;
         [ObservableProperty]
         [Required(ErrorMessage = "Email is required")]
-        [NotifyCanExecuteChangedFor(nameof(NavigatetToLoginCommand))]
+        [EmailAddress(ErrorMessage = "Not a valid email address")]
+        [NotifyCanExecuteChangedFor(nameof(RegisterCommand))]
         private string _email = string.Empty;
         [ObservableProperty]
         [Required(ErrorMessage = "Password is required")]
-        [NotifyCanExecuteChangedFor(nameof(NavigatetToLoginCommand))]
+        [NotifyCanExecuteChangedFor(nameof(RegisterCommand))]
         private string _password = string.Empty;
 
-        [ObservableProperty]
-        private INavigationService _navigationService;
-
-        public IUserService UserService { get; set; }
+        private readonly INavigationService _navigationService;
+        private readonly IUserService _userService;
 
         public RegisterViewModel(INavigationService navigationService, IUserService userService)
         {
             _navigationService = navigationService;
-            UserService = userService;
+            _userService = userService;
         }
 
         [RelayCommand(CanExecute = nameof(CanValidate))]
-        private async Task NavigatetToLogin()
+        private async Task Register()
         {
             try
             {
-                var succes = await UserService.RegisterUserAsync(FirstName, LastName, Username, Email, Password);
+                var success = await _userService.RegisterUserAsync(FirstName, LastName, Username, Email, Password);
 
-                if(succes)
+                if (success)
                 {
-                    NavigationService.NavigateTo<LoginViewModel>();
+                    _navigationService.NavigateTo<LoginViewModel>();
                 }
             }
             catch (Exception ex)

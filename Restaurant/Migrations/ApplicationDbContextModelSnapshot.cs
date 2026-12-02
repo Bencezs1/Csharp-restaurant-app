@@ -90,8 +90,9 @@ namespace Restaurant.Migrations
                         .IsRequired()
                         .HasColumnType("varchar(255)");
 
-                    b.Property<int>("Price")
-                        .HasColumnType("int");
+                    b.Property<decimal>("Price")
+                        .HasPrecision(10, 2)
+                        .HasColumnType("decimal(10,2)");
 
                     b.HasKey("Id");
 
@@ -99,6 +100,50 @@ namespace Restaurant.Migrations
                         .IsUnique();
 
                     b.ToTable("Meals");
+
+                    b.HasData(
+                        new
+                        {
+                            Id = 1,
+                            Description = "Tomato sauce, mozzarella, fresh basil",
+                            Name = "Margherita Pizza",
+                            Price = 8.50m
+                        },
+                        new
+                        {
+                            Id = 2,
+                            Description = "Egg, pecorino, guanciale, black pepper",
+                            Name = "Spaghetti Carbonara",
+                            Price = 10.90m
+                        },
+                        new
+                        {
+                            Id = 3,
+                            Description = "Romaine, croutons, parmesan, Caesar dressing",
+                            Name = "Caesar Salad",
+                            Price = 7.20m
+                        },
+                        new
+                        {
+                            Id = 4,
+                            Description = "Beef patty, cheddar, lettuce, tomato, fries",
+                            Name = "Beef Burger",
+                            Price = 11.50m
+                        },
+                        new
+                        {
+                            Id = 5,
+                            Description = "Beef, paprika, potatoes, carrots",
+                            Name = "Goulash Soup",
+                            Price = 6.80m
+                        },
+                        new
+                        {
+                            Id = 6,
+                            Description = "Warm chocolate cake with a molten center",
+                            Name = "Chocolate Lava Cake",
+                            Price = 5.40m
+                        });
                 });
 
             modelBuilder.Entity("Restaurant.Models.User", b =>
@@ -153,11 +198,11 @@ namespace Restaurant.Migrations
                         new
                         {
                             Id = 1,
-                            CreatedAt = new DateTime(2026, 8, 31, 18, 12, 51, 64, DateTimeKind.Utc).AddTicks(9569),
+                            CreatedAt = new DateTime(2026, 12, 2, 18, 5, 45, 696, DateTimeKind.Utc).AddTicks(1892),
                             Email = "a@a.com",
                             FirstName = "Test",
                             LastName = "Test",
-                            Password = "$2a$12$iRfGkjcYh6qeGnjQwBxKxe2tYrnZJBzW1gWrrd.SxZ7vXTVYU47xe",
+                            Password = "$2a$12$fvbcGUP2tooQVBiO7ejiauRNeZU2Lns9d2tpG.5TwnCsYdvgUVXRi",
                             Username = "admin"
                         });
                 });

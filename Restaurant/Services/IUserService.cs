@@ -16,7 +16,7 @@ namespace Restaurant.Services
             string lastName,
             string username,
             string email,
-            string passwordm);
+            string password);
 
         Task<User> UpdateUserAsync(User updated);
 

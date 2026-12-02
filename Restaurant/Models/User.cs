@@ -17,9 +17,11 @@ namespace Restaurant.Models
         public string FirstName { get; set; } = null!;
         [Required]
         [StringLength(250)]
+        [MaxLength(250)]
         public string LastName { get; set; } = null!;
         [Required]
         [StringLength(150)]
+        [MaxLength(150)]
         public string Username { get; set; } = null!;
         [Required]
         [StringLength(100)]
@@ -29,7 +31,7 @@ namespace Restaurant.Models
         public string Password { get; set; } = null!;
         public DateTime CreatedAt { get; set; } = DateTime.UtcNow;
         public DateTime? UpdatedAt { get; set; }
-        public Cart Cart { get; set; } = null!;
+         public Cart Cart { get; set; } = null!;
 
     }
 }

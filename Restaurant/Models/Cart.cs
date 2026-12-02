@@ -20,6 +20,6 @@ namespace Restaurant.Models
         public ICollection<CartItem> Items { get; set; } = new List<CartItem>();
 
         [NotMapped]
-        public int Price => Items.Select(x => x.Quantity * x.Meal.Price).Sum();
+        public decimal Price => Items.Sum(x => x.Quantity * x.Meal.Price);
     }
 }

@@ -28,6 +28,15 @@ namespace Restaurant.Data
             modelBuilder.Entity<User>().HasIndex(x => x.Email).IsUnique();
             modelBuilder.Entity<Meal>().HasIndex(x => x.Name).IsUnique();
 
+            
+
+            modelBuilder.Entity<Cart>().HasData(
+                new Cart
+                {
+                    Id = 1,
+                    UserId = 1
+                });
+
             modelBuilder.Entity<User>().HasData(
                 new User
                 {
@@ -36,15 +45,18 @@ namespace Restaurant.Data
                     LastName = "Test",
                     Username = "admin",
                     Email = "a@a.com",
-                    Password = PasswordHasher.HashPassword("admin")
+                    Password = "$2a$12$fvbcGUP2tooQVBiO7ejiauRNeZU2Lns9d2tpG.5TwnCsYdvgUVXRi",
+                    // Fixed value: seed data must be identical on every model build, or EF sees pending changes.
+                    CreatedAt = new DateTime(2026, 12, 2, 18, 5, 45, 696, DateTimeKind.Utc).AddTicks(1892)
                 });
 
-            modelBuilder.Entity<Cart>().HasData(
-                new Cart
-                {
-                    Id = 1,
-                    UserId = 1
-                });
+            modelBuilder.Entity<Meal>().HasData(
+                new Meal { Id = 1, Name = "Margherita Pizza", Description = "Tomato sauce, mozzarella, fresh basil", Price = 8.50m },
+                new Meal { Id = 2, Name = "Spaghetti Carbonara", Description = "Egg, pecorino, guanciale, black pepper", Price = 10.90m },
+                new Meal { Id = 3, Name = "Caesar Salad", Description = "Romaine, croutons, parmesan, Caesar dressing", Price = 7.20m },
+                new Meal { Id = 4, Name = "Beef Burger", Description = "Beef patty, cheddar, lettuce, tomato, fries", Price = 11.50m },
+                new Meal { Id = 5, Name = "Goulash Soup", Description = "Beef, paprika, potatoes, carrots", Price = 6.80m },
+                new Meal { Id = 6, Name = "Chocolate Lava Cake", Description = "Warm chocolate cake with a molten center", Price = 5.40m });
 
             modelBuilder.Entity<User>()
                 .HasOne(x => x.Cart)

@@ -13,9 +13,6 @@ namespace Restaurant.ViewModels
 {
     public partial class LoginViewModel : ViewModelBase
     {
-
-
-
         [ObservableProperty]
         [Required(ErrorMessage = "Username is required")]
         [NotifyCanExecuteChangedFor(nameof(NavigateToHomeCommand))]
@@ -26,32 +23,29 @@ namespace Restaurant.ViewModels
         [NotifyCanExecuteChangedFor(nameof(NavigateToHomeCommand))]
         private string _password = String.Empty;
 
-
-        [ObservableProperty]
-        private INavigationService _navigationService;
-
-        public IUserService UserService { get; set; }
-        public IUserSession Session { get; set; }
+        private readonly INavigationService _navigationService;
+        private readonly IUserService _userService;
+        private readonly IUserSession _session;
 
         public LoginViewModel(INavigationService navigationService, IUserService userService, IUserSession session)
         {
-            NavigationService = navigationService;
-            UserService = userService;
-            Session = session;
+            _navigationService = navigationService;
+            _userService = userService;
+            _session = session;
         }
 
         [RelayCommand(CanExecute = nameof(CanValidate))]
-        private async Task NavigateToHome() 
+        private async Task NavigateToHome()
         {
             try
             {
-                var user = await UserService.LoginUserAsync(Username, Password);
+                var user = await _userService.LoginUserAsync(Username, Password);
                 if (user == null)
                 {
                     throw new Exception("Username or password is incorrect");
                 }
-                Session.SignIn(user);
-                NavigationService.NavigateTo<HomeViewModel>(); 
+                _session.SignIn(user);
+                _navigationService.NavigateTo<HomeViewModel>();
             }
             catch (Exception ex)
             {
@@ -62,7 +56,7 @@ namespace Restaurant.ViewModels
         [RelayCommand]
         private void NavigateToRegister()
         {
-            NavigationService.NavigateTo<RegisterViewModel>();
+            _navigationService.NavigateTo<RegisterViewModel>();
         }
 
         private bool CanValidate()

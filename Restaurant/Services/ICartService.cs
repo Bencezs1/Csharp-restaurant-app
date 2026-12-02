@@ -9,6 +9,6 @@ namespace Restaurant.Services
 {
     public interface ICartService
     {
-        Task<Cart?> GetCartByUserId(int userId);
+        Task<Cart?> GetCart(int id);
     }
 }

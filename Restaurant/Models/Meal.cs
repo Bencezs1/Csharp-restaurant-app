@@ -1,5 +1,6 @@
 ﻿using System;
 using System.Collections.Generic;
+using Microsoft.EntityFrameworkCore;
 using System.ComponentModel.DataAnnotations;
 using System.Linq;
 using System.Text;
@@ -19,7 +20,8 @@ namespace Restaurant.Models
         public string Description { get; set; } = string.Empty;
 
         [Required]
-        public int Price { get; set; }
+        [Precision(10, 2)]
+        public decimal Price { get; set; }
 
     }
 }

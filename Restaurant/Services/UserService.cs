@@ -1,4 +1,5 @@
 ﻿using Microsoft.EntityFrameworkCore;
+using MySqlConnector;
 using Restaurant.Data;
 using Restaurant.Models;
 using Restaurant.Utils;
@@ -12,32 +13,39 @@ namespace Restaurant.Services
 {
     public class UserService : IUserService
     {
-        private readonly ApplicationDbContext _context;
-        public UserService(ApplicationDbContext context)
+        private readonly IDbContextFactory<ApplicationDbContext> _contextFactory;
+        public UserService(IDbContextFactory<ApplicationDbContext> contextFactory)
         {
-            _context = context;
+            _contextFactory = contextFactory;
         }
 
         public async Task<User?> LoginUserAsync(string username, string password)
         {
             ValidateLogin(username, password);
 
-            var user = await _context.Users
+            using (var context = _contextFactory.CreateDbContext())
+            {
+                var user = await context.Users
+                .Include(x => x.Cart)
                 .FirstOrDefaultAsync(x => x.Username == username);
 
-            if (user == null || !PasswordHasher.VerifyPassword(password, user.Password))
-                return null;
+                if (user == null || !await PasswordHasher.VerifyPassword(password, user.Password))
+                    return null;
 
-            return user;
+                return user;
+            }
         }
 
         public async Task<User> UpdateUserAsync(User updated)
         {
             try
             {
-                _context.Users.Update(updated);
-                await _context.SaveChangesAsync();
-                return updated;
+                using (var context = _contextFactory.CreateDbContext())
+                { 
+                    context.Users.Update(updated);
+                    await context.SaveChangesAsync();
+                    return updated;
+                }
             }
             catch (DbUpdateException ex)
             {
@@ -49,10 +57,13 @@ namespace Restaurant.Services
         {
             try
             {
-                _context.Users.Remove(user);
-                await _context.SaveChangesAsync();
+                using (var context = _contextFactory.CreateDbContext())
+                {
+                    context.Users.Remove(user);
+                    await context.SaveChangesAsync();
 
-                return true;
+                    return true;
+                }
             }
             catch (DbUpdateException ex)
             {
@@ -97,7 +108,7 @@ namespace Restaurant.Services
                 LastName = lastName,
                 Username = username,
                 Email = email,
-                Password = PasswordHasher.HashPassword(password)
+                Password = await PasswordHasher.HashPassword(password)
             };
 
             user.Cart = cart;
@@ -105,31 +116,49 @@ namespace Restaurant.Services
 
             try
             {
-                _context.Users.Add(user);
-                await _context.SaveChangesAsync();
+                using (var context = _contextFactory.CreateDbContext())
+                {
+                    context.Users.Add(user);
+                    await context.SaveChangesAsync();
 
-                return true;
+                    return true;
+                }
+            }
+            catch (DbUpdateException ex) when (ex.InnerException is MySqlException { ErrorCode: MySqlErrorCode.DuplicateKeyEntry } dup)
+            {
+                if (dup.Message.Contains("IX_Users_Username"))
+                    throw new InvalidOperationException("Username already exists.", ex);
+
+                if (dup.Message.Contains("IX_Users_Email"))
+                    throw new InvalidOperationException("Email already exists.", ex);
+
+                throw new InvalidOperationException("Username or email already exists.", ex);
             }
             catch (DbUpdateException ex)
             {
                 throw new Exception(
                     "Could not save user to database.", ex);
-             
             }
         }
 
 
         public async Task<bool> UsernameExistsAsync(string username)
         {
-            return await _context.Users
-                .AnyAsync(x => x.Username == username);
+            using (var context = _contextFactory.CreateDbContext())
+            {
+                return await context.Users
+                   .AnyAsync(x => x.Username == username);
+            }
         }
 
 
         public async Task<bool> EmailExistsAsync(string email)
         {
-            return await _context.Users
-                .AnyAsync(x => x.Email == email);
+            using (var context = _contextFactory.CreateDbContext())
+            {
+                return await context.Users
+                    .AnyAsync(x => x.Email == email);
+            }   
         }
 
 

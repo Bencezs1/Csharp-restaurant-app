@@ -50,7 +50,8 @@ namespace Restaurant.Migrations
                     Password = table.Column<string>(type: "longtext", nullable: false)
                         .Annotation("MySql:CharSet", "utf8mb4"),
                     CreatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: false),
-                    UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true)
+                    UpdatedAt = table.Column<DateTime>(type: "datetime(6)", nullable: true),
+                    CartId = table.Column<int>(type: "int", nullable: false)
                 },
                 constraints: table =>
                 {
@@ -108,8 +109,8 @@ namespace Restaurant.Migrations
 
             migrationBuilder.InsertData(
                 table: "Users",
-                columns: new[] { "Id", "CreatedAt", "Email", "FirstName", "LastName", "Password", "UpdatedAt", "Username" },
-                values: new object[] { 1, new DateTime(2026, 8, 31, 18, 12, 51, 64, DateTimeKind.Utc).AddTicks(9569), "a@a.com", "Test", "Test", "$2a$12$iRfGkjcYh6qeGnjQwBxKxe2tYrnZJBzW1gWrrd.SxZ7vXTVYU47xe", null, "admin" });
+                columns: new[] { "Id", "CartId", "CreatedAt", "Email", "FirstName", "LastName", "Password", "UpdatedAt", "Username" },
+                values: new object[] { 1, 1, new DateTime(2026, 12, 2, 18, 5, 45, 696, DateTimeKind.Utc).AddTicks(1892), "a@a.com", "Test", "Test", "$2a$12$fvbcGUP2tooQVBiO7ejiauRNeZU2Lns9d2tpG.5TwnCsYdvgUVXRi", null, "admin" });
 
             migrationBuilder.InsertData(
                 table: "Carts",

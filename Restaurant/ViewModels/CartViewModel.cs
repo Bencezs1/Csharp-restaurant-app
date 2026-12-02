@@ -14,41 +14,49 @@ namespace Restaurant.ViewModels
 {
     public partial class CartViewModel : ViewModelBase
     {
-        public ICartService CartService { get; }
-        public ICartItemService CartItemService { get; }
-        public IUserSession Session { get; }
+        private readonly ICartService _cartService;
+        private readonly ICartItemService _cartItemService;
+        private readonly IUserSession _session;
         public User CurrentUser { get; }
 
         [ObservableProperty]
         private ObservableCollection<CartItem> _cart;
 
         [ObservableProperty]
-        private int _price;
+        private decimal _price;
         public CartViewModel(ICartItemService cartItemService, IUserSession session, ICartService cartService)
         {
-            CartItemService = cartItemService;
-            Session = session;
-            CartService = cartService;
-            CurrentUser = Session.CurrentUser;
+            _cartItemService = cartItemService;
+            _session = session;
+            _cartService = cartService;
+            CurrentUser = _session.CurrentUser;
 
             _ = LoadCartAsync();
         }
 
         private async Task LoadCartAsync()
         {
-            var cart = await CartService.GetCartByUserId(CurrentUser.Id);
-            if(cart != null)
+            try
             {
-                Cart = new ObservableCollection<CartItem>(cart.Items);
-                Price = cart.Price;
+                var cart = await _cartService.GetCart(CurrentUser.Cart.Id);
+                if (cart != null)
+                {
+                    Cart = new ObservableCollection<CartItem>(cart.Items);
+                    Price = cart.Price;
+                }
             }
-            
+            catch (Exception ex)
+            {
+                MessageBox.Show($"Could not load the cart:\n{ex.Message}", "Error",
+                    MessageBoxButton.OK, MessageBoxImage.Error);
+            }
         }
 
         [RelayCommand]
         private async Task RemoveFromCart(CartItem item)
         {
-            var success = await CartItemService.DeleteItemFromCart(item, CurrentUser.Cart.Id);
+
+            var success = await _cartItemService.DeleteItemFromCart(item);
 
             if (success)
             {
